@@ -21,21 +21,20 @@ pipeline {
                 echo 'Build terminé.'
             }
         }
-	stage('Lint') {
-	     steps {
-		echo 'Vérification du style avec flake8...'
+
+        stage('Lint') {
+            steps {
+                echo 'Vérification du style avec flake8...'
                 sh 'python3 -m venv .venv'
                 sh '.venv/bin/pip install flake8'
                 sh '.venv/bin/flake8 app.py test_app.py --max-line-length=100'
-           }
+            }
         }
+
         stage('Test') {
             steps {
-                // 1. Créer l'environnement virtuel
                 sh 'python3 -m venv .venv'
-                // 2. Installer les dépendances DANS le venv
                 sh '.venv/bin/pip install -r requirements.txt --cache-dir $PIP_CACHE_DIR'
-                // 3. Exécuter les tests
                 echo 'Exécution des tests avec pytest…'
                 sh '.venv/bin/pytest test_app.py -v --junitxml=report.xml --cov=app --cov-report=term'
             }
@@ -47,19 +46,21 @@ pipeline {
             }
         }
 
-	stage('Deploy') {
-	    when {
-	        anyOf {
-	            branch 'main'
-	            changeRequest()
-	        }
-	    }
-	    steps {
-	        input message: 'Déployer en production ?', ok: 'Déployer'
-	        echo "Déploiement depuis la branche ${env.BRANCH_NAME}..."
-	        echo 'Déploiement simulé terminé.'
-	    }
-	}
+        stage('Deploy') {
+            when {
+                anyOf {
+                    branch 'main'
+                    changeRequest()
+                }
+            }
+            steps {
+                input message: 'Déployer en production ?', ok: 'Déployer'
+                echo "Déploiement depuis la branche ${env.BRANCH_NAME}..."
+                echo 'Déploiement simulé terminé.'
+            }
+        }
+    }
+
     post {
         success {
             echo 'Pipeline terminée avec succès !'
@@ -72,4 +73,3 @@ pipeline {
         }
     }
 }
-// test
