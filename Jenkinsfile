@@ -47,18 +47,19 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
-            when {
-        	branch 'main'
-    	    }
-            steps {
-                input message: 'Déployer en production ?', ok: 'Déployer'
-                echo "Déploiement depuis la branche ${env.BRANCH_NAME}..."
-                echo 'Déploiement simulé terminé.'
-            }
-        }
-    }
-
+	stage('Deploy') {
+	    when {
+	        anyOf {
+	            branch 'main'
+	            changeRequest()
+	        }
+	    }
+	    steps {
+	        input message: 'Déployer en production ?', ok: 'Déployer'
+	        echo "Déploiement depuis la branche ${env.BRANCH_NAME}..."
+	        echo 'Déploiement simulé terminé.'
+	    }
+	}
     post {
         success {
             echo 'Pipeline terminée avec succès !'
